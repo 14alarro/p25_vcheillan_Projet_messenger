@@ -8,7 +8,7 @@ class User:
     
 
 class Channel:
-    def __init__(self, name: str, idg: int,members : list): #crétion de la classe Channel qui contient tous les élements du dico channels
+    def __init__(self, name: str, idg: int,members : list[int]): #crétion de la classe Channel qui contient tous les élements du dico channels
         self.name = name
         self.idg = idg
         self.members = members
@@ -17,7 +17,13 @@ class Channel:
         return f'Channel(name={self.name}, members {self.members})'
 
 class Message:
-    def __init__(self, channel: int, id: int,content : list[str], time : str, sender : int): #crétion de la classe Message qui contient tous les élements du dico messages
+    # Il vaut mieux utiliser la classe datetime de la bibliothèque datetime
+    # pour représenter la variable time.
+    # Il faut alors convertir cette variable en str lors d'un enregistrement,
+    # et de str vers datetime lors d'un chargement de données.
+    # Ca vous permet de mieux maitriser ce que vous affichez,
+    # en enlevant les millisecondes par exemple
+    def __init__(self, channel: int, id: int,content : str, time : str, sender : int): #crétion de la classe Message qui contient tous les élements du dico messages
         self.channel = channel
         self.id = id
         self.content = content

@@ -6,6 +6,11 @@ from local_storage import LocalStorage
 
 #tests en remote
 
+# Evitez de faire des tests qui dépendent d'un serveur externe,
+# ou d'un fichier qui est utilisé pour autre chose que pour vos
+# tests automatiques.
+# Ici vous allez créer des utilisateurs et des channels à chaque
+# fois que les tests seront lancés.
 Remote = RemoteStorage("https://groupe5-python-mines.fr/")
 
 def test_get_users():
@@ -74,6 +79,8 @@ def test_create_message():
 
 #tests en local
 
+# Il vaut mieux créer un fichier dédié, par exemple via
+# https://docs.pytest.org/en/stable/getting-started.html#request-a-unique-temporary-directory-for-functional-tests
 localstorage = LocalStorage('server.json')
 
 def test_get_users_l():

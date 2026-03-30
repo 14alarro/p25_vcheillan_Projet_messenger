@@ -7,9 +7,12 @@ import json
 
 
 class LocalStorage: 
-    def __init__(self, chemin): #crétion de la classe User qui contient tous les élements du dico LocalStroage
+    def __init__(self, chemin: str): #crétion de la classe User qui contient tous les élements du dico LocalStroage
         self.chemin = chemin
     
+    # Cette fonction n'est pas très maintenable
+    # ni lisible à utiliser : self.liste_utiles()[1]
+    # n'est pas assez explicite.
     def listes_utiles(self):
         server = self.load_server()
         liste_id = [user.id for user in server['users']]
@@ -20,11 +23,18 @@ class LocalStorage:
 
         return [liste_id,liste_idg,liste_idm]
     
+    # Cette fonction n'est pas suffisante si les ids
+    # peuvent être arbitraires. Il vaut mieux utiliser max
+    # à la place de len.
     def generer_id(self,L):
         return len(L)+1
 
 
-    def load_server(self):
+    def load_server(self) -> dict:
+        # Il vaudrait mieux stocker ces données dans des attributs
+        # self.users, self.channels, self.messages.
+        # Ca vous permettrait de les typer explicitement et de ne
+        # pas utiliser de dictionnaire intermédiaire.
         server = { 'users':[], 'channels' : [], 'messages' : []}
         with open(self.chemin, "r", encoding = "utf-8") as f: #Lecture du fichier uniquement 
             server1 = json.load(f)
@@ -63,10 +73,10 @@ class LocalStorage:
         self.save_server(dico)
         return id
 
-    def get_channel(self)-> list[User]:
+    def get_channel(self)-> list[Channel]:
         return self.load_server()['channels']
     
-    def create_channel(self,name):
+    def create_channel(self,name: str) -> int:
         server = self.load_server()
         liste_id = self.listes_utiles()[1]
         id_channel = self.generer_id(liste_id)
@@ -83,10 +93,10 @@ class LocalStorage:
         self.save_server(server)
             
     
-    def get_message(self)-> list[User]:
+    def get_message(self)-> list[Message]:
         return self.load_server()['messages']
     
-    def get_channel_message(self, id_channel)-> list[User]:
+    def get_channel_message(self, id_channel)-> list[Message]:
         server = self.load_server()
         liste = []
         for message in server['messages']:
@@ -94,7 +104,7 @@ class LocalStorage:
                 liste.append(message)
         return liste
 
-    def create_message(self,id_channel, content, sender_id):
+    def create_message(self,id_channel: int, content: str, sender_id: int):
         server = self.load_server()
         liste_id = self.listes_utiles()[2]
         id_message = self.generer_id(liste_id)

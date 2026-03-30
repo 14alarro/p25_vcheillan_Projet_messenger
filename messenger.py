@@ -5,6 +5,12 @@ from remote_storage import RemoteStorage
 from local_storage import LocalStorage
 import argparse
 
+# Vous avez bien fait de définir cette fonction.
+# Vous auriez pu aller plus loin en :
+# - définissant des constantes avec des noms explicites (BLUE = '1;34'
+#    par exemple), éventuellement regroupées au sein d'une enum
+#    (notion non vue en cours)
+# - utilisant une bibliothèque dédiée, comme colorama
 # Petite aide pour colorer le texte dans le terminal (codes ANSI)
 def colored(text: str, color_code: str) -> str:
     return f"\033[{color_code}m{text}\033[0m"
@@ -81,6 +87,10 @@ def clear_screen():
 def generer_id(L : list[int]): #génère un identifiant user
      return max(L)+1
 
+# Pourquoi avoir créé cette fonction au lieu d'utiliser
+# directmeent la fonction choix ?
+# La duplication de code complique la maintenabilité,
+# et les différences de commande (Au / u) déstabilisent l'utilisateur.
 def redirection(): #redirige vers le menu principal
     print('\n' + '='*50)
     print(colored('MENU DE REDIRECTION', '1;36'))
@@ -115,6 +125,7 @@ def affiche_utilisateurs(): #affichage de tous les utilisateurs de la classe Use
     print('='*50)
     users = storage.get_users()
     if not users:
+        # TB d'avoir pensé à faire cette vérification.
         print(colored('Aucun utilisateur enregistré', '1;31'))
     else:
         for user in users:
@@ -178,7 +189,7 @@ def ajout_plusieurs_utilisateurs():
     print('='*50)
     redirection()
      
-def continuer_messagerie(groupe, user_name):
+def continuer_messagerie(groupe: int, user_name: str):
     for message in storage.get_channel_message(groupe):
         print(f"\n{colored(message.time, '1;36')} | {colored(indice_vers_nom(message.sender), '1;33')}")
         print(f"{message.content}")
@@ -213,6 +224,9 @@ def ajout_groupe_et_messagerie_privés():
     cpt = 0
     id_pour_mess = None
     for group in storage.get_channel():
+        # Vous pouvez aussi utiliser des sets (des listes non ordonnées
+        # où les éléments n'apparaissent qu'une fois) :
+        # if set(group.members) == { indice(nom1), indice(nom2) }
         if group.members == nL or group.members == [indice(nom1),indice(nom2)]:
             cpt += 1
             id_pour_mess = group.idg
@@ -269,6 +283,9 @@ def ecriture_message():
     if privé == 'groupe':
         fuser_name = input(colored('Votre prénom : ', '1;33'))
         print(colored('\nVos groupes :', '1;36'))
+        # Il vaut mieux choisir un nom plus explicite.
+        # Ici on ne sait pas facilement ce que cette liste est censée
+        # contenir.
         L = []
         for group in storage.get_channel():
             if len(group.members) >= 3:
@@ -276,6 +293,7 @@ def ecriture_message():
                     if indice(fuser_name) == user:
                         L.append(user)
                         print(f"  {colored(f'[ID: {group.idg}]', '1;33')} {colored(group.name, '1;32')}")
+        # Un booléen aurait été plus adapté que cette liste L
         if len(L) == 0:
             print(colored("  Aucun groupe trouvé", '1;31'))
             ajout_groupe()

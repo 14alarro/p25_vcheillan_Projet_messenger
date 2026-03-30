@@ -3,12 +3,15 @@ from model import User
 from model import Channel
 from model import Message
 class RemoteStorage: 
-    def __init__(self, chemin): 
+    def __init__(self, chemin: str):
         self.chemin = chemin
 
     def get_users(self)-> list[User]:
         liste = []
         response = requests.get(f"{self.chemin}/users")
+        # N'oubliez pas de vérifier les codes de retour HTTP
+        # avec response.raise_for_status() ou une vérification
+        # manuelle de response.status_code
         for dico in response.json():
             liste.append(User(dico['name'],dico['id']))
         return liste
@@ -18,7 +21,7 @@ class RemoteStorage:
         response = requests.post(f"{self.chemin}/users/create",json = user)
         return response.json()['id']
 
-    def get_channel(self)-> list[User]:
+    def get_channel(self)-> list[Channel]:
         liste = []
         response = requests.get(f"{self.chemin}/channels")
         #print(response.json())
@@ -41,14 +44,14 @@ class RemoteStorage:
         post_user = requests.post(f"{self.chemin}/channels/{id_channel}/join",json = user )
         print(post_user.text)
     
-    def get_message(self)-> list[User]:
+    def get_message(self)-> list[Message]:
         liste = []
         response = requests.get(f"{self.chemin}/messages")
         for dico in response.json():
             liste.append(Message(dico['channel_id'],dico['id'], dico['content'], dico['reception_date'], dico['sender_id']))
         return liste
     
-    def get_channel_message(self, id_channel)-> list[User]:
+    def get_channel_message(self, id_channel)-> list[Message]:
         liste = []
         response = requests.get(f"{self.chemin}/channels/{id_channel}/messages")
         for dico in response.json():
